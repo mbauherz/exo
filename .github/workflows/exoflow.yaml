@@ -1,0 +1,25 @@
+name: exo workflow
+
+on:
+    workflow_dispatch:
+
+jobs: 
+    exo_wf:
+        runs-on: ubuntu-latest
+        steps:
+            - name: clone du proj
+              uses: actions/checkout@v6
+              with:
+                sparse-checkout: |
+                    .github
+                    src
+            - name: install dependencies
+              run: dotnet restore
+            - name: Setup dotnet
+              uses: actions/setup-dotnet@v5
+              with:
+                global-json-file: api/appsettings.json
+                dotnet-version: |                     
+                    10.0.x
+                run: dotnet build
+
