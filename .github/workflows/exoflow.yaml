@@ -13,13 +13,29 @@ jobs:
                 sparse-checkout: |
                     .github
                     src
-            - name: install dependencies
-              run: dotnet restore
+            
             - name: Setup dotnet
               uses: actions/setup-dotnet@v5
               with:
                 global-json-file: api/appsettings.json
                 dotnet-version: |                     
                     10.0.x
-                run: dotnet build
+            - run: dotnet build
+             
+            - name: run test
+              run: dotnet test
+            
+            - name: mail send if failure
+              if: failure()
+              uses: JaSiLez/smtp-notifier@main
+              with:
+                server_address: ${{ vars.SMTP_SERVER }}
+                server_port: ${{ vars.SMTP_PORT }}
+                secure: true
+                from: ${{ secrets.FROM_EMAIL }}
+                to: digitalcity@yopmail.com
+                username: ${{ secrets.SMTP_USERNAME }}
+                password: ${{ secrets.SMTP_PASSWORD }}
+                subject: "Deployment fail !"
+                html_body: "oopsie"
 
